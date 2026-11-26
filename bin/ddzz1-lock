@@ -1,0 +1,14 @@
+#!/bin/sh
+# ddzz1 lock screen (Quickshell session lock). Falls back to hyprlock if the shell isn't running.
+pgrep -x hyprlock >/dev/null && exit 0
+QS="$HOME/.config/quickshell/ddzz1"
+if qs -p "$QS" ipc call ddzz1 ping >/dev/null 2>&1; then
+    exec qs -p "$QS" ipc call ddzz1 lock
+fi
+CONF="$HOME/.config/ddzz1/hyprlock.conf"
+[ -f "$CONF" ] || exec hyprlock
+WALL=$(awww query 2>/dev/null | sed -n 's/.*image: //p' | head -1)
+[ -f "$WALL" ] || WALL=$(cat "$HOME/.config/ddzz1/wallpaper" 2>/dev/null | head -1)
+OUT="${XDG_RUNTIME_DIR:-/tmp}/ddzz1-hyprlock.conf"
+sed "s|__WALLPAPER__|$WALL|" "$CONF" > "$OUT"
+exec hyprlock -c "$OUT"
